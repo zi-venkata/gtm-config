@@ -1,247 +1,327 @@
-# GTM Context - Web Crawling & LLM Analysis Platform
+# GTM Config - Web Crawling & LLM Analysis Platform
 
-A powerful web crawling and business intelligence platform that combines advanced web scraping with AI-powered content analysis for competitive intelligence and market research.
+A powerful web crawling and business intelligence platform that combines advanced web scraping with AI-powered content analysis for competitive intelligence and market research. Built with FastAPI, PostgreSQL, and multiple LLM providers.
 
-## 🚀 Features
+##  Features
 
-- 🕷️ **Web Crawler**: Advanced web crawler using Crawl4AI for customer page data (no API key required)
-- 🤖 **LLM Extraction**: OpenAI-powered intelligent content extraction and categorization
-- 🥷 **Anti-Detection**: Advanced stealth features to bypass bot detection
-- ⚡ **Optimized Performance**: Faster crawling with intelligent caching and concurrency
-- 📁 **Multiple Output Formats**: JSON, text files, and console reports
-- 🏷️ **Page Classification**: Automatically categorizes pages by type (about, product, pricing, etc.)
-- ⚙️ **Configuration Management**: Environment-based configuration
-- 🛡️ **Error Handling**: Comprehensive error handling and logging
+- **Multi-Crawler Support**: Configurable crawlers (Crawl4AI, Raw HTTP) with factory pattern
+-  **Multi-LLM Extraction**: Support for OpenAI, Anthropic, and Groq with intelligent content analysis
+-  **Anti-Detection**: Advanced stealth features to bypass bot detection
+-  **RESTful API**: FastAPI-based API with comprehensive endpoints
+-  **PostgreSQL Storage**: Robust data persistence with SQLAlchemy ORM
+-  **Modular Architecture**: Clean separation with storage abstraction layer
+-  **Configuration Management**: Environment-based configuration with validation
+-  **Error Handling**: Comprehensive error handling and logging
+-  **Docker Support**: Complete containerization with docker-compose
 
-## 🛠️ Setup
+##  Setup
 
-### Prerequisites
+### Development Prerequisites
 
 - Python 3.11+
-- OpenAI API key (for LLM extraction)
+- Docker and Docker Compose
+- OpenAI API key (for LLM extraction) | Anthropic API key | Groq API key
 
-### Installation
+### Quick Start with Docker
 
 1. **Clone the repository:**
 ```bash
 git clone <repository-url>
-cd gtm-context
+cd gtm-config
 ```
 
-2. **Create virtual environment:**
-```bash
-python3 -m venv venv_py311
-source venv_py311/bin/activate  # On Windows: venv_py311\Scripts\activate
-```
-
-3. **Install dependencies:**
-```bash
-pip install -r requirements.txt
-```
-
-4. **Set up environment variables:**
+2. **Set up environment variables:**
 ```bash
 cp env.example .env
 ```
 
-Edit the `.env` file with your configuration:
+Edit the `.env` file with your API keys:
 ```bash
-MONGODB_CONNECTION_STRING=mongodb://username:password@host:port/database?authSource=admin&ssl=true
 OPENAI_API_KEY=your-openai-api-key-here
+ANTHROPIC_API_KEY=your-anthropic-api-key-here
+GROQ_API_KEY=your-groq-api-key-here
 ```
 
-## 🚀 Usage
-
-### Basic Usage
+3. **Start the services:**
+```bash
+docker-compose up -d
+```
+or 
 
 ```bash
-# Run all modes (crawler + LLM extraction)
-python -m src.main --mode all
-
-# Run only crawler
-python -m src.main --mode crawler
-
-# Run only LLM extraction
-python -m src.main --mode llm-extraction
+start_local.sh
 ```
 
-### Advanced Usage
-
+4. **Verify the API is running:**
 ```bash
-# Use specific URLs
-python -m src.main --mode llm-extraction --urls "https://www.salesforce.com" "https://www.hubspot.com"
-
-# Use URLs from file
-python -m src.main --mode llm-extraction --file sample_urls.txt
+curl http://localhost:8080/health
 ```
 
-### Programmatic Usage
+### Local Development Setup
 
-```python
-import asyncio
-from src.crawler.simple_crawler import Crawl4AICrawler
-
-async def crawl_pages():
-    # Initialize crawler with LLM extraction
-    crawler = Crawl4AICrawler(
-        enable_stealth=True,
-        headless=True,
-        llm_provider='openai'  # Use OpenAI for intelligent extraction
-    )
-    
-    # Crawl a single URL
-    result = await crawler.crawl_url(
-        "https://example.com", 
-        take_screenshot=True,
-        use_llm_extraction=True
-    )
-    
-    # Access LLM data
-    if result.extracted_data:
-        # Business analysis
-        company = result.extracted_data.get('company_analysis', {})
-        print(f"Business: {company.get('business_type')} in {company.get('primary_industry')}")
-        print(f"Target Markets: {', '.join(company.get('target_markets', []))}")
-        
-        # Messaging categories
-        categories = result.extracted_data.get('messaging_categories', [])
-        print(f"Messaging Categories ({len(categories)}):")
-        for category in categories:
-            print(f"- {category['category_name']}: {category['key_messaging'][:100]}...")
-        
-        # Positioning insights
-        positioning = result.extracted_data.get('positioning_insights', {})
-        print(f"Market Position: {positioning.get('market_position')}")
-        print(f"Brand Voice: {positioning.get('brand_voice')}")
-    
-    # Crawl multiple URLs
-    urls = ["https://example1.com", "https://example2.com"]
-    results = await crawler.crawl_urls(
-        urls, 
-        take_screenshots=True, 
-        max_concurrent=4,
-        use_llm_extraction=True
-    )
-    
-    # Save results (includes LLM data)
-    crawler.save_results(results)
-    
-    # Generate enhanced report
-    report = crawler.generate_report(results)
-    print(report)
-
-# Run the crawler
-asyncio.run(crawl_pages())
+1. **Create virtual environment:**
+```bash
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
-### LLM Extraction Features
-
-The improved crawler includes intelligent business-specific content analysis:
-
-- **Dynamic Business Analysis**: Analyzes company type, industry, target markets, and core offerings
-- **Business-Specific Categories**: Identifies actual messaging categories used by the company (not generic themes)
-- **Positioning Insights**: Extracts market position, brand voice, and competitive advantages
-- **Value Propositions**: Finds specific pain points, solutions, and value propositions
-- **Target Audience**: Identifies real target customers and use cases
-- **Competitive Analysis**: Extracts actual differentiators and trust signals
-
-## 📁 Project Structure
-
-```
-gtm-context/
-├── src/
-│   ├── crawler/
-│   │   ├── __init__.py
-│   │   └── simple_crawler.py      # Main crawler with LLM extraction
-│   ├── utils/
-│   │   ├── __init__.py
-│   │   ├── config.py              # Configuration management
-│   │   ├── logger.py              # Logging utilities
-│   │   └── mongo_utils.py         # MongoDB utilities
-│   └── main.py                    # Main application entry point
-├── docs/                          # Documentation
-├── tests/                         # Test files
-├── requirements.txt               # Python dependencies
-├── README.md                      # This file
-└── env.example                    # Environment variables template
+2. **Install dependencies:**
+```bash
+pip install -r requirements.txt
 ```
 
-## 🔧 Configuration
+3. **Start PostgreSQL database:**
+```bash
+docker-compose up postgres -d
+```
+
+4. **Run the application:**
+```bash
+python -m src.main
+```
+
+## API Usage
+
+### Health Check
+```bash
+curl http://localhost:8080/health
+```
+
+### Start Onboarding Process
+```bash
+curl -X POST http://localhost:8080/onboard/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "domain": "example.com",
+    "configuration": {
+      "crawler": {
+        "type": "crawl4ai",
+        "settings": {
+          "enable_stealth": true,
+          "headless": true,
+          "temperature": 0.3
+        }
+      },
+      "extraction": {
+        "methods": ["llm", "rule"],
+        "fallback_enabled": true,
+        "llm": {
+          "provider": "openai",
+          "model": "gpt-3.5-turbo",
+          "temperature": 0.3
+        }
+      }
+    }
+  }'
+```
+
+### Check Job Status
+```bash
+curl http://localhost:8080/jobs/{job_id}/status
+```
+
+### Get Crawl Results
+```bash
+curl http://localhost:8080/jobs/{job_id}/crawl-results
+```
+
+### Get Extraction Results
+```bash
+curl http://localhost:8080/jobs/{job_id}/extraction-results
+```
+
+## Configuration
 
 ### Environment Variables
 
-- `OPENAI_API_KEY`: Your OpenAI API key for LLM extraction
-- `MONGODB_CONNECTION_STRING`: MongoDB connection string (optional)
+- `DATABASE_URL`: PostgreSQL connection string
+- `OPENAI_API_KEY`: OpenAI API key for LLM extraction
+- `ANTHROPIC_API_KEY`: Anthropic API key (optional)
+- `GROQ_API_KEY`: Groq API key (optional)
+- `ENVIRONMENT`: Application environment (development/production)
+- `LOG_LEVEL`: Logging level (INFO/DEBUG/ERROR)
 
 ### Crawler Configuration
 
-The crawler supports various configuration options:
+The platform supports multiple crawler types with configurable settings:
 
-```python
-crawler = Crawl4AICrawler(
-    enable_stealth=True,      # Enable anti-detection features
-    headless=True,           # Run browser in headless mode
-    llm_provider='openai'    # LLM provider for extraction
-)
+#### Crawl4AI Crawler
+```json
+{
+  "crawler": {
+    "type": "crawl4ai",
+    "settings": {
+      "enable_stealth": true,
+      "headless": true,
+      "temperature": 0.3,
+      "wait_for_network_idle": true,
+      "viewport_width": 1920,
+      "viewport_height": 1080
+    }
+  }
+}
 ```
 
-## 📊 Output
+#### Raw HTTP Crawler
+```json
+{
+  "crawler": {
+    "type": "raw",
+    "settings": {
+      "user_agent": "Custom User Agent",
+      "timeout": 30,
+      "max_retries": 3
+    }
+  }
+}
+```
 
-### LLM Analysis Results
+### Extraction Configuration
 
-The system generates comprehensive business analysis including:
+#### LLM Extraction
+```json
+{
+  "extraction": {
+    "methods": ["llm", "rule"],
+    "fallback_enabled": true,
+    "llm": {
+      "provider": "openai",
+      "model": "gpt-3.5-turbo",
+      "temperature": 0.3
+    }
+  }
+}
+```
 
-- **Company Analysis**: Business type, industry, target markets, core offerings
-- **Messaging Categories**: Company-specific messaging themes and categories
-- **Positioning Insights**: Market position, brand voice, competitive advantages
-- **Value Propositions**: Pain points addressed and solutions offered
-- **Target Audience**: Specific customer segments and use cases
+## Database Schema
 
-### File Outputs
+### Core Tables
 
-- `llm_analysis_results_YYYYMMDD_HHMMSS.json`: Complete LLM analysis results
-- `crawl_results/`: Crawl results and screenshots
-- Console reports with detailed analysis
+- **onboarding_requests**: Domain onboarding requests
+- **response**: Onboarding responses and job tracking
+- **system_configuration**: System-wide configurations
+- **crawl_results**: Raw crawl data and metadata
+- **extraction_results**: Processed extraction results
+
+### Data Models
+
+The platform uses SQLAlchemy models with UUID primary keys and JSON fields for flexible data storage:
+
+```python
+class OnboardingRequest(Base):
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    domain = Column(String, nullable=False)
+    job_id = Column(String, nullable=True)
+    configuration = Column(JSON, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+```
+
+## 📄 API Endpoints
+
+### Core Endpoints
+
+- `GET /health` - Health check with database connectivity
+- `POST /onboard/` - Start domain onboarding process
+- `GET /jobs/{job_id}/status` - Get job status
+- `GET /jobs/{job_id}/crawl-results` - Get crawl results
+- `GET /jobs/{job_id}/extraction-results` - Get extraction results
+
+### System Endpoints
+
+- `GET /system/crawlers` - Available crawler types and configurations
+- `GET /system/extractors` - Available extraction methods
+- `POST /system/validate-config` - Validate job configuration
+
+## Development
+
+### Running Tests
+```bash
+pytest tests/
+```
+
+### Code Formatting
+```bash
+black src/
+flake8 src/
+```
+
+### Database Migrations
+```bash
+alembic upgrade head
+```
+
+### Adding New Crawlers
+
+1. Create a new crawler class inheriting from `BaseCrawler`
+2. Register it in `CrawlerFactory`
+3. Add configuration schema validation
+
+```python
+class MyCustomCrawler(BaseCrawler):
+    def __init__(self, config: Dict[str, Any]):
+        super().__init__(config)
+    
+    async def crawl_url(self, url: str) -> Dict[str, Any]:
+        # Implementation here
+        pass
+
+# Register in factory
+CrawlerFactory.register_crawler('my_custom', MyCustomCrawler)
+```
+
+## Docker Deployment
+
+### Production Deployment
+```bash
+# Build and start services
+docker-compose -f docker-compose.yml up -d
+
+# View logs
+docker-compose logs -f app
+
+# Scale application
+docker-compose up -d --scale app=3
+```
+
+### Environment-Specific Configurations
+```bash
+# Development
+docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+# Production
+docker-compose -f docker-compose.yml -f docker-compose.prod.yml up
+```
 
 ## 🛠️ Troubleshooting
 
 ### Common Issues
 
-1. **OpenAI API Key Not Set**
+1. **Database Connection Failed**
    ```bash
-   export OPENAI_API_KEY="your-api-key-here"
+   # Check if PostgreSQL is running
+   docker-compose ps postgres
+   
+   # Check database logs
+   docker-compose logs postgres
    ```
 
-2. **Import Errors**
+2. **API Not Responding**
    ```bash
-   pip install -r requirements.txt
+   # Check application logs
+   docker-compose logs app
+   
+   # Verify health endpoint
+   curl http://localhost:8080/health
    ```
 
-3. **Browser Issues**
-   - Ensure you have Chrome/Chromium installed
-   - Try running with `headless=False` for debugging
+3. **LLM Extraction Failing**
+   ```bash
+   # Verify API keys are set
+   echo $OPENAI_API_KEY
+   
+   # Check extraction logs
+   docker-compose logs app | grep "extraction"
+   ```
 
-### Performance Optimization
 
-- Use `max_concurrent` parameter to control concurrency
-- Enable caching with `cache_mode=CacheMode.ENABLED`
-- Use `take_screenshots=False` for faster crawling
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🆘 Support
-
-For support and questions:
-- Check the documentation in the `docs/` folder
-- Review the troubleshooting section
-- Open an issue on GitHub
