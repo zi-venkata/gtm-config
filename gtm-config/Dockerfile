@@ -5,6 +5,7 @@ FROM python:3.11-slim
 WORKDIR /app
 
 # Install system dependencies including Playwright and PostgreSQL client
+# Grouped for better layer caching
 RUN apt-get update && apt-get install -y \
     curl \
     wget \
@@ -26,7 +27,8 @@ RUN apt-get update && apt-get install -y \
     gcc \
     libcups2 \
     libxfixes3 \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
 
 # Create virtual environment
 RUN python -m venv /opt/venv && \
@@ -38,7 +40,7 @@ ENV PATH="/opt/venv/bin:$PATH"
 # Copy requirements first for better caching
 COPY requirements.txt .
 
-# Install Python dependencies
+# Install Python dependencies with better caching
 RUN pip install --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
@@ -58,8 +60,11 @@ RUN set -e; \
     (echo "All methods failed, continuing without Playwright browsers..."; \
      mkdir -p /home/appuser/.cache/ms-playwright)
 
-# Copy application code
-COPY . .
+# Copy application code (optimized for layer caching)
+# Copy only necessary files to avoid invalidating cache
+COPY src/ ./src/
+COPY requirements.txt .
+COPY README.md .
 
 # Create non-root user
 RUN useradd -m -u 1000 appuser && \
@@ -81,12 +86,16 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/home/appuser/.cache/ms-playwright
 # Create browser data directory for crawler
 RUN mkdir -p /home/appuser/browser_data
 
+# Create logs directory with proper permissions
+RUN mkdir -p /app/logs && \
+    chown -R appuser:appuser /app/logs
+
 # Health check
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+    CMD curl -f http://localhost:8080/health/simple || exit 1
 
 # Expose port
-EXPOSE 8000
+EXPOSE 8080
 
-# Default command - Run with uvicorn
-CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+# Default command
+CMD ["python", "src/main.py"]
